@@ -761,15 +761,15 @@ R_{\text{rg}} = \frac{\sum_{(\textbf{x},y)\in \mathfrak{D}} \left(f(\textbf{x}, 
 Для эксперимента на выборке Wine~\cite{Wine} рассматривается нейронная сеть с 13 нейронами на входе, 13 нейронами в скрытом слое и 3 нейронами на выходе.
 
 \begin{figure}[h!t]\center
-    \includegraphics[width=0.8\textwidth]{figures/chapter-4/belsli/Wine/All.pdf}\\
+    \includegraphics[width=0.8\textwidth]{figures/chapter-4/belsli/Wine/All}\\
     \caption{Зависимость точности классификации $R_{\mathrm{cl}}$ от процента удаленных параметров для различных методов прореживания на выборке Wine. Метод оптимального прореживания, вариационный метод и метод Белсли позволяют удалить $\approx80\%$ параметров без существенной потери качества.}
     \label{WineAll}
 \end{figure}
 
 \begin{figure}[h!t]\center
-    \subfloat[Произвольное удаление параметров]{\includegraphics[width=0.5\textwidth]{figures/chapter-4/belsli/Wine/RandomNoise3D.pdf}}
-    \subfloat[Оптимальное прореживание]{\includegraphics[width=0.5\textwidth]{figures/chapter-4/belsli/Wine/OBDNoise3D.pdf}}\\
-    \subfloat[Вариационный метод]{\includegraphics[width=0.5\textwidth]{figures/chapter-4/belsli/Wine/VariationalNoise3D.pdf}}
+    \subfloat[Произвольное удаление параметров]{\includegraphics[width=0.5\textwidth]{figures/chapter-4/belsli/Wine/RandomNoise3D}}
+    \subfloat[Оптимальное прореживание]{\includegraphics[width=0.5\textwidth]{figures/chapter-4/belsli/Wine/OBDNoise3D}}\\
+    \subfloat[Вариационный метод]{\includegraphics[width=0.5\textwidth]{figures/chapter-4/belsli/Wine/VariationalNoise3D}}
     \caption{Поверхности изменения уровня шума ответов нейросети при изменении процента удаленных параметров и уровня шума входных данных для различных методов прореживания на выборке Wine. Метод Белсли демонстрирует наименьший уровень шума, что видно по более низкому положению соответствующей поверхности.}
     \label{WineNoise}
 \end{figure}
@@ -781,15 +781,15 @@ R_{\text{rg}} = \frac{\sum_{(\textbf{x},y)\in \mathfrak{D}} \left(f(\textbf{x}, 
 Для эксперимента на выборке Boston Housing~\cite{boston1978} рассматривается нейронная сеть с 13 нейронами на входе, 39 нейронами в скрытом слое и одним нейроном на выходе.
 
 \begin{figure}[h!t]\center
-    \includegraphics[width=0.8\textwidth]{figures/chapter-4/belsli/Boston/All.pdf}\\
+    \includegraphics[width=0.8\textwidth]{figures/chapter-4/belsli/Boston/All}\\
     \caption{Зависимость среднеквадратического отклонения прогноза $\mathsf{R}_{\text{rg}}$ от процента удаленных параметров для различных методов прореживания на выборке Boston Housing. В этой постановке метод Белсли допускает удаление большей доли параметров при сопоставимом качестве.}
     \label{BostonAll}
 \end{figure}
 
 \begin{figure}[h!t]\center
-    \subfloat[Произвольное удаление параметров]{\includegraphics[width=0.5\textwidth]{figures/chapter-4/belsli/Boston/RandomNoise3D.pdf}}
-    \subfloat[Оптимальное прореживание]{\includegraphics[width=0.5\textwidth]{figures/chapter-4/belsli/Boston/OBDNoise3D.pdf}}\\
-    \subfloat[Вариационный метод]{\includegraphics[width=0.5\textwidth]{figures/chapter-4/belsli/Boston/VariationalNoise3D.pdf}}
+    \subfloat[Произвольное удаление параметров]{\includegraphics[width=0.5\textwidth]{figures/chapter-4/belsli/Boston/RandomNoise3D}}
+    \subfloat[Оптимальное прореживание]{\includegraphics[width=0.5\textwidth]{figures/chapter-4/belsli/Boston/OBDNoise3D}}\\
+    \subfloat[Вариационный метод]{\includegraphics[width=0.5\textwidth]{figures/chapter-4/belsli/Boston/VariationalNoise3D}}
     \caption{Поверхности изменения уровня шума ответов нейросети при изменении процента удаленных параметров и уровня шума входных данных для различных методов прореживания на выборке Boston Housing. Все методы демонстрируют одинаковый уровень шума, так как соответствующие поверхности находятся на одном уровне.}
     \label{BostonNoise}
 \end{figure}
@@ -801,15 +801,15 @@ R_{\text{rg}} = \frac{\sum_{(\textbf{x},y)\in \mathfrak{D}} \left(f(\textbf{x}, 
 Для эксперимента на синтетических данных рассматривается нейронная сеть с 100 нейронами на входе и одним нейроном на выходе.
 
 \begin{figure}[h!t]\center
-    \includegraphics[width=0.8\textwidth]{figures/chapter-4/belsli/Data1/All.pdf}\\
+    \includegraphics[width=0.8\textwidth]{figures/chapter-4/belsli/Data1/All}\\
     \caption{Зависимость среднеквадратического отклонения прогноза от процента удаленных параметров для различных методов прореживания на синтетической выборке с мультиколлинеарными параметрами. Метод Белсли здесь дает уменьшение ошибки при удалении шумовых параметров.}
     \label{Data1All}
 \end{figure}
 
 \begin{figure}[h!t]\center
-    \subfloat[Произвольное удаление параметров]{\includegraphics[width=0.5\textwidth]{figures/chapter-4/belsli/Data1/RandomNoise3D.pdf}}
-    \subfloat[Оптимальное прореживание]{\includegraphics[width=0.5\textwidth]{figures/chapter-4/belsli/Data1/OBDNoise3D.pdf}}\\
-    \subfloat[Вариационный метод]{\includegraphics[width=0.5\textwidth]{figures/chapter-4/belsli/Data1/VariationalNoise3D.pdf}}
+    \subfloat[Произвольное удаление параметров]{\includegraphics[width=0.5\textwidth]{figures/chapter-4/belsli/Data1/RandomNoise3D}}
+    \subfloat[Оптимальное прореживание]{\includegraphics[width=0.5\textwidth]{figures/chapter-4/belsli/Data1/OBDNoise3D}}\\
+    \subfloat[Вариационный метод]{\includegraphics[width=0.5\textwidth]{figures/chapter-4/belsli/Data1/VariationalNoise3D}}
     \caption{Поверхности изменения уровня шума ответов нейросети при изменении процента удаленных параметров и уровня шума входных данных для различных методов прореживания на синтетической выборке. Метод Белсли демонстрирует наименьший уровень шума, что видно по более низкому положению соответствующей поверхности.}
     \label{Data1Noise}
 \end{figure}
