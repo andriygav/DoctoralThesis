@@ -1,3 +1,13 @@
+% Метаданные PDF/A-1b. pdfx читает их из файла <jobname>.xmpdata, который
+% создаём здесь же через filecontents* — так он будет найден под любым jobname.
+\begin{filecontents*}[overwrite]{\jobname.xmpdata}
+\Title{Ландшафтная мера сложности моделей и данных в параметрических моделях машинного обучения}
+\Author{Грабовой Андрей Валериевич}
+\Subject{Диссертация на соискание ученой степени доктора физико-математических наук}
+\Keywords{машинное обучение\sep сложность моделей\sep ландшафтная мера\sep параметрические модели}
+\Language{ru-RU}
+\end{filecontents*}
+
 \documentclass{dissert}
 \usepackage[T2A]{fontenc}
 \usepackage[utf8]{inputenc}
@@ -50,10 +60,19 @@
 \bibliographystyle{utf8gost71u}     % Оформляем библиографию по ГОСТ 7.1 (ГОСТ Р 7.0.11-2011, 5.6.7)
 \makeatother
 
+% ---- PDF/A-1b (требование РГБ: корректный текстовый слой и встроенные шрифты) ----
+% PDF/A-1 построен на PDF 1.4 — pdfx обязан выставить \pdfminorversion=4
+% (на этом сервере не выставил, делаем явно).
+\pdfminorversion=4
+\pdfobjcompresslevel=0
+% pdfx сам подключает hyperref, поэтому опцию hidelinks передаём через
+% PassOptionsToPackage ДО загрузки pdfx (иначе конфликт двойной загрузки hyperref).
+\PassOptionsToPackage{hidelinks}{hyperref}
+\usepackage[a-1b]{pdfx}
+
 \usepackage{silence}
 \WarningFilter*{latex}{Text page \thepage\space contains only floats}
 
-\usepackage[hidelinks]{hyperref}
 \usepackage{booktabs}
 \usepackage{diagbox}
 \usepackage{amsthm}

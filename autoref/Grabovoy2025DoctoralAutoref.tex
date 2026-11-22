@@ -1,3 +1,13 @@
+% Метаданные PDF/A-1b. pdfx читает их из файла <jobname>.xmpdata, который
+% создаём здесь же через filecontents* — так он будет найден под любым jobname.
+\begin{filecontents*}[overwrite]{\jobname.xmpdata}
+\Title{Ландшафтная мера сложности моделей и данных в параметрических моделях машинного обучения}
+\Author{Грабовой Андрей Валериевич}
+\Subject{Автореферат диссертации на соискание ученой степени доктора физико-математических наук}
+\Keywords{машинное обучение\sep сложность моделей\sep ландшафтная мера\sep параметрические модели}
+\Language{ru-RU}
+\end{filecontents*}
+
 \documentclass{dissert}
 \usepackage[T2A]{fontenc}
 \usepackage[utf8]{inputenc}
@@ -74,6 +84,16 @@
 \usepackage{rotating}
 
 \usepackage{autonum}
+
+% ---- PDF/A-1b (требование РГБ: корректный текстовый слой и встроенные шрифты) ----
+% PDF/A-1 построен на PDF 1.4 — pdfx обязан выставить \pdfminorversion=4
+% (на этом сервере не выставил, делаем явно).
+\pdfminorversion=4
+\pdfobjcompresslevel=0
+% Метаданные pdfx берёт НЕ из \hypersetup, а из файла <jobname>.xmpdata (макросы
+% \Title, \Author, \Subject, \Keywords, \Language). Поэтому здесь только подключаем
+% сам пакет без pdftitle/pdfauthor (их pdfx всё равно отключает).
+\usepackage[a-1b]{pdfx}
 
 \begin{document}
 

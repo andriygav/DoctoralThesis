@@ -1,3 +1,18 @@
+% Метаданные PDF/A-1b. pdfx читает их из файла <jobname>.xmpdata, который
+% создаём здесь же через filecontents* — так он будет найден под любым jobname.
+\begin{filecontents*}[overwrite]{\jobname.xmpdata}
+\Title{Ландшафтная мера сложности моделей и данных в параметрических моделях машинного обучения}
+\Author{А.\,В.~Грабовой}
+\Subject{Диссертация на соискание ученой степени доктора физико-математических наук}
+\Keywords{машинное обучение\sep сложность моделей\sep ландшафтная мера\sep параметрические модели}
+\Language{ru-RU}
+\end{filecontents*}
+
+% PDF/A-1 построен на PDF 1.4; beamer/pgf пишут данные в PDF слишком рано, поэтому
+% выставить версию и сжатие нужно ДО \documentclass (pdfx не сможет сделать это позже).
+\pdfminorversion=4
+\pdfobjcompresslevel=0
+
 \documentclass[9pt,pdf,hyperref={unicode}]{beamer}
 
 \mode<presentation>
@@ -8,6 +23,12 @@
 \setbeamersize{text margin left=1em, text margin right=1em}
 \setlength{\emergencystretch}{2em}
 }
+
+% ---- PDF/A-1b (требование РГБ: корректный текстовый слой и встроенные шрифты) ----
+% PDF/A-1 построен на PDF 1.4. beamer уже грузит hyperref с unicode,
+% поэтому опцию передаём через PassOptionsToPackage ДО загрузки pdfx.
+\PassOptionsToPackage{unicode}{hyperref}
+\usepackage[a-1b]{pdfx}
 
 \input{glyphtounicode}\pdfgentounicode=1
 \usepackage{cmap}
