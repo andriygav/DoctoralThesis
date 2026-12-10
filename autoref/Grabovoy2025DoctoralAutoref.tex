@@ -186,7 +186,7 @@
 
 Отдельным направлением исследований являются оценки обобщающей способности моделей глубокого обучения.
 Ключевой результат в этом направлении принадлежит Джорджу Цибенко, который доказал, что нейронные сети аппроксимируют непрерывные функции с произвольной точностью.
-Другой ключевой результат в этом направлении принадлежит Йохану Хестаду и Охаду Шамира, который доказал рост выразительной способности нейросетевых моделей с их глубиной.
+Другой ключевой результат в этом направлении принадлежит Йохану Хестаду и Охаду Шамира, которые доказали рост выразительной способности нейросетевых моделей с их глубиной.
 В более современных работах Яна Лекуна, Йошуа Бенджио, Надава Коэна данные оценки получены с более мягкими ограничениями на класс рассматриваемых функций.
 
 В настоящей диссертации нейросетевые модели анализируются через матрицы Гессе.
@@ -344,7 +344,7 @@
 \]
 
 \begin{definition}[Генеральная совокупность данных]
-    Генеральной совокупностью данных~$\Gamma$ назовем произвольное множество объектов, которые исследуются в рамках той или иной задачи.
+    Генеральной совокупностью данных~$\Gamma$ назовем произвольное множество объектов, которые исследуются в рамках той или иной задачи. В общем случае нет никаких ограничений на счетность множества генеральной совокупности.
 \end{definition}
 
 \begin{definition}[Однородная и гетерогенная генеральная совокупность]
@@ -358,23 +358,13 @@
 \]
 
 \begin{definition}[Мера сложности выборки]
-    Мерой сложности выборки назовем отображение~$\mu_D,$ такое, что:
+    Мерой сложности выборки назовем отображение~$\mu_D: \mathfrak{D}_\Gamma \to \mathbb{R}_+$, удовлетворяющее для любых $D_i, D_j \in \mathfrak{D}$ условию конечной субаддитивности
     \[
-        \mu_D(D_i) : \mathfrak{D}_\Gamma \to \mathbb{R}_+,
+        \mu_D(D_i\cup D_j) \leq \mu_D(D_i)+\mu_D(D_j),
     \]
-    удовлетворяющее свойству:
-    \[
-        \mu_D(D_i\cup D_j) \leq \mu_D(D_i)+\mu_D(D_j).
-    \]
+    и условию монотонности по включению, согласно которому из $D_1 \subseteq D_2$ следует $\mu_D(D_1) \leq \mu_D(D_2)$. Аддитивность на непересекающихся множествах не предполагается.
 \end{definition}
-Определение меры сложности выборки является классическим определением из теории меры, удовлетворяющим свойству конечной субаддитивности.
-
-\begin{lemma}[Монотонность меры сложности выборки]
-    Мера сложности выборки~$\mu_D$ обладает свойством монотонности: для любых выборок $D_1, D_2 \in \mathfrak{D}$ таких, что $D_1 \subseteq D_2$, выполняется неравенство
-    \[
-        \mu_D(D_1) \leq \mu_D(D_2).
-    \]
-\end{lemma}
+Определение меры сложности выборки не предполагает аддитивности. Сложность объединения не обязана равняться сумме сложностей частей и не превосходит эту сумму, что позволяет учитывать сложность отдельных объектов, а не только мощность выборки.
 
 Пусть задано множество параметрических аппроксимирующих моделей $\mathfrak{F}=\{f_i\}$, где каждая~$f_i$ является некоторым множеством параметрических функций.
 
@@ -458,6 +448,14 @@
     \Bigl\|\mathbf{H}_{k+1}(\boldsymbol\theta^*)-\frac1k\sum_{i=1}^k\mathbf{H}_i(\boldsymbol\theta^*)\Bigr\|_2,
 \]
 где $\mathbf{H}_i(\boldsymbol\theta)$~--- матрица Гессе для $i$-го объекта.
+\begin{definition}[Декомпозиция матрицы Гессе]
+    При $\mathbf{z}_i=f_{\boldsymbol\theta}(\mathbf{x}_i)\in\mathbb{R}^{K}$ матрица Гессе функции потерь по параметрам модели представима в виде
+    \[
+        \mathbf{H}_i(\boldsymbol\theta)=\underbrace{\nabla_{\boldsymbol\theta}\mathbf{z}_i\,\frac{\partial^2\ell(\mathbf{z}_i,\mathbf{y}_i)}{\partial\mathbf{z}_i^2}\,\nabla_{\boldsymbol\theta}\mathbf{z}_i^{\top}}_{\text{G-компонента}}+\underbrace{\sum_{k=1}^{K}\frac{\partial\ell(\mathbf{z}_i,\mathbf{y}_i)}{\partial z_{ik}}\nabla^2_{\boldsymbol\theta}z_{ik}}_{\text{H-компонента}},
+    \]
+    где $\nabla_{\boldsymbol\theta}\mathbf{z}_i$~--- матрица Якоби сети по параметрам, а $\frac{\partial^2\ell}{\partial\mathbf{z}_i^2}$~--- матрица Гессе функции потерь по логитам. G-компонента отражает кривизну функции потерь, H-компонента~--- кривизну самой сети.
+\end{definition}
+Для практического анализа релевантна G-компонента. Спектральное распределение матрицы Гессе бимодально, а для кусочно-линейной сети с ReLU H-компонента равна нулю почти всюду.
 \begin{definition}[Условная сложность параметрической модели]
     Условной сложностью параметрической модели~$f$ относительно заданной выборки~$D$ назовем отображение $\mu_f(f|D):\mathfrak{F}\to\mathbb{R}_+$.
 \end{definition}
@@ -471,6 +469,11 @@
     \end{equation}
 где $\mathsf{E}_{\mathbf{x}_i\in D}$ математическое ожидание по равномерно выбранному индексу из~$D$ при фиксированной точке $\boldsymbol{\theta}^*$.
 \end{definition}
+Из определения ландшафтной меры и неравенства треугольника следует
+\[
+    \mu_f(f\mid D)\le\max_{1\le i\le m}\bigl\|\mathbf{H}_{i}(\boldsymbol{\theta}^*)-\bar{\mathbf{H}}\bigr\|_2\le 2\sup_{1\le i\le m}\bigl\|\mathbf{H}_{i}(\boldsymbol{\theta}^*)\bigr\|_2,
+\]
+где $\bar{\mathbf{H}}=\mathsf{E}_{\mathbf{x}_i\in D}\mathbf{H}_{i}(\boldsymbol{\theta}^*)$. Оценка $\|\mathbf{H}_{i}(\boldsymbol{\theta}^*)\|_2\le B$ влечет $\mu_f(f\mid D)\le 2B$, следовательно любая спектральная оценка нормы матрицы Гессе переносится на ландшафтную меру сложности.
 Из основной оценки следует неравенство
 \[
     |\mathcal{L}_{k+1}(\boldsymbol\theta)-\mathcal{L}_k(\boldsymbol\theta)|\le\frac{2M_\ell}{k+1}+\frac{\mu_f(f|D)}{k+1}\|\boldsymbol\theta-\boldsymbol\theta^*\|_2^2.
@@ -487,6 +490,23 @@
     k+1\ge\frac{2M_\ell+\mu_f(f|D)R^2}{\varepsilon}.
 \]
 Таким образом, достаточный объем выборки определяется допустимым изменением эмпирического риска в окрестности~$\boldsymbol\theta$.
+
+\begin{theorem}[Оценка скорости стабилизации эмпирического риска]
+Пусть заданы точка $\boldsymbol{\theta}^*$ и число $R>0$, и пусть выполнены следующие условия.
+\begin{enumerate}[1)]
+    \item для всех $i$ и всех $\boldsymbol{\theta}\in B_R(\boldsymbol{\theta}^*)$ функции $\ell(f_{\boldsymbol{\theta}}(\mathbf{x}_i),\mathbf{y}_i)$ имеют непрерывные третьи производные по $\boldsymbol{\theta}$;
+    \item существует константа $M_\ell\ge 0$ такая, что $\bigl|\ell(f_{\boldsymbol{\theta}^*}(\mathbf{x}_i),\mathbf{y}_i)\bigr|\le M_\ell$ для всех $i$;
+    \item существует константа $L_3\ge 0$ такая, что $\bigl\|\nabla^{3}_{\boldsymbol{\theta}}\ell(f_{\boldsymbol{\theta}}(\mathbf{x}_i),\mathbf{y}_i)\bigr\|_2\le L_3$ для всех $i$ и всех $\boldsymbol{\theta}\in B_R(\boldsymbol{\theta}^*)$;
+    \item выполнено предположение о приближенной стационарности с константой $\varepsilon_g\ge 0$;
+    \item радиус $R$ меньше расстояния от $\boldsymbol{\theta}^*$ до границы области, в которой функции $\ell(f_{\boldsymbol{\theta}}(\mathbf{x}_i),\mathbf{y}_i)$ трижды непрерывно дифференцируемы, в частности до границы линейной области кусочно-линейной сети.
+\end{enumerate}
+Обозначим $\bar{\mathbf{H}}=\mathsf{E}_{\mathbf{x}_i\in D}\mathbf{H}_{i}(\boldsymbol{\theta}^*)$ и $\bar\mu_f=\max_i\bigl\|\mathbf{H}_{i}(\boldsymbol{\theta}^*)-\bar{\mathbf{H}}\bigr\|_2$, и пусть $A_1:=2M_\ell+\bar\mu_f R^2+L_3 R^3$. Тогда для любого $\boldsymbol{\theta}\in B_R(\boldsymbol{\theta}^*)$ и любого $k\ge 1$ справедливо неравенство
+\[
+    \bigl|\mathcal{L}_{k+1}(\boldsymbol{\theta})-\mathcal{L}_k(\boldsymbol{\theta})\bigr|\le \frac{A_1}{k+1}+2\,\varepsilon_g\,R .
+\]
+\end{theorem}
+Оценка превращает стабилизацию ландшафта в количественное условие. Доминирующий вклад $\bar\mu_f R^2$ выражается через разброс матриц Гессе, входящий в ландшафтную меру, причем $\bar\mu_f\to\mu_f(f\mid D)$. Предположение о существовании единой стационарной точки $\boldsymbol{\theta}^*$ для всех $k$ является сильным упрощением. Для невыпуклых функций потерь точка минимума сдвигается при добавлении объекта, поэтому оценка рассматривается как условная, а проверка условия~--- численная.
+
 Таким образом, чем выше ландшафтная мера, тем сильнее каждый новый объект меняет локальную геометрию и тем больше данных требуется для ее стабилизации.
 
 В~\textbf{подразделе 2.3.1} получена оценка для полносвязных нейросетей. Оценка показывает, что глубина $L$ и ширина $h$ нейросети по-разному влияет на изменение ландшафта, от показательной до степенной зависимостей. Такой характер зависимости согласуется с известными оценками выразительной способности глубоких нейросетевых моделей.
@@ -768,7 +788,7 @@ $\|\mathbf{H}_i\|_2=\|\mathbf{x}_i\|_2^2$.
 \centering
 \includegraphics[width=0.48\linewidth]{figures/chapter-1/landscape-hessian/figs/mnist_hidden_size}\hfill
 \includegraphics[width=0.48\linewidth]{figures/chapter-1/landscape-hessian/figs/mnist_num_layers}
-\caption{Зависимость $|\mathcal{L}_{k+1}(\boldsymbol{\theta})-\mathcal{L}_k(\boldsymbol{\theta})|$ от размера выборки~$k$ для полносвязной нейрсети на MNIST.}
+\caption{Зависимость $|\mathcal{L}_{k+1}(\boldsymbol{\theta})-\mathcal{L}_k(\boldsymbol{\theta})|$ от размера выборки~$k$ для полносвязной нейросети на MNIST.}
 \label{autoref:fig:fc-landscape-mnist}
 \end{figure}
 
@@ -825,21 +845,41 @@ $O(\mathrm{poly}(h)/\sqrt{m})$ \\
     \[
         f_{\boldsymbol{\theta}}(\mathbf{x}) = \mathbf{T}^{(L+1)}\boldsymbol{\Lambda}^{(L)}\dots \boldsymbol{\Lambda}^{(1)}\mathbf{T}^{(1)}\mathbf{x},
     \]
-    где $\mathbf{T}^{(l)}$ --- матрицы линейных операторов, $\boldsymbol{\Lambda}^{(l)}=\mathrm{diag}(\mathbf{x}^{(l)}>0)$ --- бинарные маски активации. Сеть с активациями ReLU является кусочно-линейной функцией, нелинейность возникает за счет бинарных переключений в $\boldsymbol{\Lambda}^{(p)}$, при этом $\|\boldsymbol{\Lambda}^{(l)}\|_2\le1$.
+    где $\mathbf{T}^{(l)}$~--- матрицы линейных операторов, $\boldsymbol{\Lambda}^{(l)}=\mathrm{diag}(\mathbf{x}^{(l)}>0)$~--- бинарные маски активации. Сеть с активациями ReLU является кусочно-линейной функцией, нелинейность возникает за счет бинарных переключений в $\boldsymbol{\Lambda}^{(p)}$, при этом $\|\boldsymbol{\Lambda}^{(l)}\|_2\le1$.
     Тогда матрица Гессе функции потерь относительно параметров модели может быть представлена в факторизованной форме
     \[
         \mathbf{H}_O(\boldsymbol{\theta})=\mathbf{Q}^{\top}\mathbf{F}^{\top}\mathbf{A}\mathbf{F}\mathbf{Q},
     \]
     где $\mathbf{H}_O$ описывает G-компоненту матрицы Гессе.
 \end{theorem}
-На ее основе получены оценки нормы матрицы Гессе для полносвязных и сверточных архитектур нейросетевых моделей.
+На ее основе получены оценки нормы матрицы Гессе для полносвязных и сверточных архитектур нейросетевых моделей. Теоремы об оценках норм матриц Гессе для полносвязных и сверточных сетей являются следствиями теоремы о факторизации и получены совместно с учениками~--- Н.~С.~Киселевым и В.~С.~Мешковым. Доказательства приведены в работах~\cite{grabovoi2024unraveling748584228} и~\cite{grabovoi2024convnets743111032}.
 
-Для полносвязных сетей получена оценка спектральной нормы с асимптотикой $\|\mathbf{H}_i(\boldsymbol{\theta})\|_2=O(L(hM)^{2L})$.
-Для одномерных и двумерных сверточных слоев оценки выражены через число каналов, размеры ядер и пространственные размеры входа.
-Оценки для сверточных сетей и следствие о влиянии пулинга следуют из факторизации матрицы Гессе.
+\begin{theorem}[Оценка нормы матрицы Гессе для полносвязных сетей (Киселев, Грабовой)]
+Рассмотрим $L$-слойную полносвязную нейронную сеть с функцией активации ReLU и без членов смещения, применяемую для решения задачи классификации на $K$ классов. Предположим, что выполнены условия
+\[
+    \| \mathbf{W}^{(p)} \|_2 \leqslant M_{\mathbf{W}}, \qquad \| \mathbf{x}_i \|_2 \leqslant M_{\mathbf{x}},
+\]
+для всех слоев $p = 1, \ldots, L$ и для всех объектов $i = 1, \ldots, m$. Тогда для любого $i$ выполняется
+\[
+    \left\| \mathbf{H}_i(\boldsymbol{\theta}) \right\|_2 \leqslant L \sqrt{2} M_{\mathbf{x}}^2 M_{\mathbf{W}}^{2L} + \sqrt{2} \dfrac{M_{\mathbf{W}}^2 (M_{\mathbf{W}}^{2L} - 1)}{M_{\mathbf{W}}^2 - 1}.
+\]
+\end{theorem}
+Оценка записана при $\|\mathbf{W}^{(p)}\|_2=M_{\mathbf{W}}\neq 1$, при $M_{\mathbf{W}}=1$ второе слагаемое понимается как предел $\sqrt{2}L$. Она является частным случаем факторизации для полносвязной параметризации и дает экспоненциальную зависимость от глубины $L$. Оценивается G-компонента $\mathbf{H}_O$. Для кусочно-линейного ReLU вторая производная равна нулю почти всюду, поэтому H-компонента исчезает. При $|w_{ij}^{(p)}|\le M$ имеем $\|\mathbf{H}_i\|_2\lesssim L(hM)^{2L}$, то есть $\mu_f(f\mid D)\lesssim L(hM)^{2L}$.
+
+\begin{theorem}[Оценка нормы матрицы Гессе для сверточных сетей (Киселев, Мешков, Грабовой)]
+Пусть задана сеть вида $f_{\boldsymbol{\theta}}(x) = C_{\mathbf{W}^{(L+1)}} \circ \sigma \circ \dots \circ \sigma \circ C_{\mathbf{W}^{(1)}}(x)$, где $C_{\mathbf{W}^{(i)}}$~--- одномерная свертка без дополнения и с единичным шагом. Пусть заданы оценки $C_l\le C$, $k_l\le k_{\mathrm{ker}}$, $d_l\le d$, $|\mathbf{W}^{(l)}_{i,j,k}|^2\le w^2$. Тогда
+\[
+    \left\|\mathbf{H}_{O}\right\| \leqslant \sqrt{2}\left\|x\right\|^2d^2(L+1)(C^2w^2k_{\mathrm{ker}}d)^L.
+\]
+Для двумерной свертки $f_{\boldsymbol{\theta}}\mathbf{x} = C_{\mathbf{W}^{(L+1)}} \circ \dots \circ C_{\mathbf{W}^{(1)}}$ при $C_l\le C$, $k_l\le k_{\mathrm{ker}}$, $m_l\le m$, $n_l\le n$, $|\mathbf{W}^{(l)}_{i,j,k}|^2\le w^2$ и $q^2=C^2k_{\mathrm{ker}}^2mn$ справедливо
+\[
+    \left\|\mathbf{H}_{O}\right\| \leqslant \sqrt{2}\left\|\mathbf{x}\right\|^2q^2(L+1)(C^2k_{\mathrm{ker}}^2w^2mn)^{L}.
+\]
+\end{theorem}
+Оценки являются частным случаем теоремы о факторизации для сверточной параметризации. Оценивается G-компонента $\mathbf{H}_O$. Для кусочно-линейного ReLU вторая производная равна нулю почти всюду, поэтому H-компонента исчезает, а формулы рассматриваются на дополнении к аффинному множеству нулей предактиваций. Остаток Тейлора оценивается на отрезке $[\boldsymbol{\theta}^*,\boldsymbol{\theta}]$, не пересекающем границы линейных областей. При $R$ меньше расстояния от $\boldsymbol{\theta}^*$ до границы линейной области внутри такой области сеть полиномиальна и третья производная конечна.
 
 \begin{theorem}[Оценка нормы матрицы Гессе для слоя самовнимания]
-Для слоя самовнимания справедлива оценка:
+Для слоя самовнимания справедлива оценка
 \[
     \|\mathbf{H}_i(\mathbf{w}^*)\|_2 \leq M,
 \]
@@ -860,14 +900,6 @@ M &= 3\cdot\max \Bigg(\frac{2N}{d_V} \| \mathbf{X}\|^2_2, \\
 Слагаемое $\frac{2N}{d_V}\|\mathbf{X}\|_2^2$ описывает проекцию значений, а остальные члены описывают взаимодействие запросов и ключей, нормированное функцией softmax.
 Разные группы параметров трансформера по-разному влияют на локальную стабилизацию ландшафта, что согласуется с экспериментальной неоднородностью блоков запросов, ключей и значений.
 
-Для полносвязных сетей оценка спектральной нормы уточняет результат второй главы, где рост сложности связан с произведением норм весовых матриц по слоям.
-
-Для сверток отдельно рассмотрен одномерный и двумерный случаи.
-В одномерном случае оценка зависит от числа каналов $C$, размера ядра $k_{\mathrm{ker}}$, длины входа $d$ и глубины $L$, в двумерном дополнительно зависит от размеров изображения $m$ и $n$.
-Пулинг влияет на ландшафтную меру через множитель $(1/k_{\mathrm{pool}}^2)^{L-l+2}$, что объясняет стабилизирующую роль раннего пулинга и согласуется с экспериментами второй главы.
-
-Для трансформеров дополнительно получены блочные оценки нормы полной матрицы Гессе блока и вспомогательные соотношения для послойной нормализации.
-
 \begin{figure}[h!]
 \centering
 \includegraphics[width=0.46\linewidth]{figures/chapter-2/transformer/parameters_norm}\hfill
@@ -878,69 +910,7 @@ M &= 3\cdot\max \Bigg(\frac{2N}{d_V} \| \mathbf{X}\|^2_2, \\
 
 Итогом главы является аппарат для вычисления верхних оценок спектральных норм матриц Гессе, на основе которых получены оценки ландшафтных мер сложности описанной в главе~2.
 
-В \textbf{четвертой главе} исследуется достаточный размер выборки~$m^*$. 
-В рамках данной главы, достаточный размер~$m^*$ определяется по устойчивости правдоподобия и близости апостериорных распределений~$p_k$ и~$p_{k+1}$ на подвыборках, отличающихся одним объектом.
-
-Пусть размер выборки удовлетворяет условию $m\geqslant m^*$, где $\hat{\mathbf{w}}_k$ является оценкой параметров на подвыборке размера~$k$, а $L(\mathfrak{D}_m,\hat{\mathbf{w}}_k)$ задает правдоподобие на полной выборке размера~$m$.
-На практике математическое ожидание $\mathbb{E}$ и дисперсия $\mathbb{D}$ вычисляются по $B$ бутстрэп-подвыборкам размера $k$, полученным из заданной выборки с возвращением, как выборочное среднее и несмещенная выборочная дисперсия, где~$B$ выбирается достаточно большим, обычно $B\geqslant 1000$.
-
-\begin{definition}[D-достаточный размер выборки]
-Пусть задано некоторое~$\varepsilon > 0$.
-Размер выборки~$m^*$ назовем $D$-достаточным, если для всех~$k\geqslant m^*$ выполняется условие:
-\[
-    D(k) = \mathbb{D}_{\hat{\mathbf{w}}_{k}} L(\mathfrak{D}_m, \hat{\mathbf{w}}_{k}) \leqslant \varepsilon.
-\]
-\end{definition}
-
-\begin{definition}[M-достаточный размер выборки]
-Пусть задано некоторое~$\varepsilon > 0$.
-Размер выборки~$m^*$ назовем $M$-достаточным, если для всех~$k\geqslant m^*$ выполняется условие:
-\[
-    M(k) = \left| \mathbb{E}_{\hat{\mathbf{w}}_{k+1}} L(\mathfrak{D}_m, \hat{\mathbf{w}}_{k+1}) - \mathbb{E}_{\hat{\mathbf{w}}_{k}} L(\mathfrak{D}_m, \hat{\mathbf{w}}_{k}) \right| \leqslant \varepsilon.
-\]
-\end{definition}
-$D(k)$~--- устойчивость значения правдоподобия, $M(k)$~--- малость изменения математического ожидания правдоподобия при добавлении одного объекта.
-
-\begin{definition}[Близкие подвыборки]
-    Пусть~$\mathcal{I}_1$ и~$\mathcal{I}_2$~--- множества индексов подвыборок~$\mathfrak{D}^1$ и~$\mathfrak{D}^2$.
-    Подвыборки~$\mathfrak{D}^1$ и~$\mathfrak{D}^2$ назовем близкими, если~$\mathcal{I}_2$ может быть получено из~$\mathcal{I}_1$ путем удаления, замены или добавления одного элемента. Формально это условие записывается как
-    \[
-        \left| \mathcal{I}_1 \triangle \mathcal{I}_2 \right| = \left| \left( \mathcal{I}_1 \setminus \mathcal{I}_2 \right) \cup \left( \mathcal{I}_2 \setminus \mathcal{I}_1 \right) \right| = 1,
-    \]
-    где~$\triangle$ обозначает симметрическую разность множеств.
-\end{definition}
-Пусть~$p_k$~--- апостериорное распределение параметров модели на подвыборке размера~$k$, а~$p_{k+1}$~--- на подвыборке размера~$k+1$. В качестве меры близости двух апостериорных распределений используется функция схожести s-score:
-\[
-    \mathrm{s\textrm{-}score}(g_1,g_2)
-    =
-    \frac{\int g_1(\mathbf{w})g_2(\mathbf{w})\,d\mathbf{w}}
-         {\max_{\mathbf{b}}\int g_1(\mathbf{w}-\mathbf{b})g_2(\mathbf{w})\,d\mathbf{w}}.
-\]
-
-\begin{definition}[KL-достаточный размер выборки]
-    Пусть задано некоторое~$\varepsilon > 0$.
-    Размер выборки~$m^*$ называется KL-достаточным, если для всех~$k\geqslant m^*$
-    \[
-        KL(k) = D_{KL}(p_k \| p_{k+1}) = \int p_k(\mathbf{w}) \log{\frac{p_k(\mathbf{w})}{p_{k+1}(\mathbf{w})}} d\mathbf{w} \leqslant \varepsilon.
-    \]
-\end{definition}
-
-\begin{definition}[S-достаточный размер выборки]
-    Пусть задано некоторое~$\varepsilon > 0$.
-    Размер выборки~$m^*$ называется S-достаточным, если для всех~$k\geqslant m^*$
-    \[
-        S(k) = \text{s-score}(p_k, p_{k+1}) \geqslant 1-\varepsilon.
-    \]
-\end{definition}
-
-\begin{theorem}[Сходимость апостериорных распределений в линейной регрессии]
-Пусть множества значений признаков и целевой переменной ограничены, то есть существует константа $M\in\mathbb{R}$ такая, что $\|\mathbf{x}\|_2\leqslant M$ и $|y|\leqslant M$ для всех объектов выборки.
-Если $\lambda_{\min}\left(\mathbf{X}^{\top}_k \mathbf{X}_k \right) = \omega(\sqrt{k})$ при $k\to \infty$, то в модели линейной регрессии с нормальным априорным распределением параметров $\|\mathbf{m}_{k+1} - \mathbf{m}_k\|_2\to 0$ и $\|\boldsymbol{\Sigma}_{k+1} - \boldsymbol{\Sigma}_k\|_{F}\to 0$ при $k\to \infty$.
-\end{theorem}
-
-Оценки достаточного размера выборки, выраженные через апостериорные распределения, имеют вид условий на сходимость моментов и не дают явной числовой связи между $m^*$ и сложностью модели.
-Эта связь устанавливается количественно, где величина $m^*$ выражается через ландшафтную меру сложности модели $\mu_f(f\mid D)$ и условную сложность выборки $\mu_D(D\mid f)$.
-Двусторонняя оценка важна тем, что она не только ограничивает $m^*$ сверху, но и при дополнительных условиях показывает, что $m^*$ не может быть существенно меньше.
+В \textbf{четвертой главе} исследуется достаточный размер выборки~$m^*$. Величина $m^*$ выражается через ландшафтную меру сложности модели~$\mu_f(f\mid D)$ и условную сложность выборки~$\mu_D(D\mid f)$. Двусторонняя оценка важна тем, что она не только ограничивает $m^*$ сверху, но и при дополнительных условиях дает нижнюю границу $m^*$.
 
 \begin{theorem}[Оценка достаточного размера выборки]
 Пусть выполнены условия второй главы, ограничения теоремы о скорости стабилизации эмпирического риска и предположение о приближенной стационарности с константой $\varepsilon_g\ge 0$.
@@ -968,14 +938,6 @@ $D(k)$~--- устойчивость значения правдоподобия,
     m^*=\Theta\!\left(\frac{M_\ell+\mu_f(f\mid D)\,R^2}{\varepsilon}\right).
 \]
 \end{corollary}
-
-\begin{figure}[h!]
-\centering
-\includegraphics[width=0.92\linewidth]{figures/chapter-3/posterior-distribution/synthetic-regression}
-\caption{Сходимость $KL(k)\to 0$ и $S(k)\to 1$ на синтетической регрессии.}
-\label{autoref:fig:kl-s-convergence}
-\end{figure}
-Критерии не заменяют ландшафтную меру $\mu_f(f|D)$, а позволяют находить $m^*$ по наблюдаемым данным, когда матрицы Гессе недоступны.
 
 В \textbf{пятой главе} рассматриваются методы изменения сложности параметрических моделей на основе других моделей.
 Ключевыми методами являются методы снижения сложности моделей. В рамках данных методов происходит уменьшение числа обучаемых параметров либо перераспределяют информацию между моделями, сохраняя качество аппроксимации.
@@ -1145,14 +1107,17 @@ $D(k)$~--- устойчивость значения правдоподобия,
 \]
 
 Применение отображения $\varphi$ к входу ученика сдвигает только точки вычисления параметрического гессиана, не меняя его вида.
-Доказана теорема, которая указывает на условия при которых $\varphi$ не увеличивает ландшафтную меру сложности ученика.
+\begin{definition}[Близкая генеральная совокупность]
+    Генеральная совокупность объектов~$B$ называется близкой к генеральной совокупности~$A$, если существует инъективное отображение~$\varphi:\mathbb{X}_{\mathrm{t}}\to\mathbb{X}_{\mathrm{s}}$, связывающее целевую (малоресурсную) выборку с исходной выборкой учителя, а сдвиг доменов ограничен, то есть $s:=\max_i\|\varphi(\mathbf{x}_i)-\mathbf{x}_i\|_2$ мал. Содержательность условия определяется малостью $s$.
+\end{definition}
+Доказана теорема, которая указывает на условия, при которых $\varphi$ не увеличивает ландшафтную меру сложности ученика.
 
 \begin{theorem}[Условие неувеличения ландшафтной меры при отображении $\varphi$]
 Пусть $\varphi:\mathbb{X}_{\text{t}}\to\mathbb{X}_{\text{s}}$ инъективно и $\mathbf{f}$~--- модель учителя.
-Предположим:
+Предположим, что выполнены следующие условия.
 \begin{enumerate}[1)]
     \item существует единая точка $\boldsymbol{\theta}^*$ для $\mathbf{f}$ и $\mathbf{f}\circ\varphi$, причем веса учителя фиксированы, а $\varphi$ меняет только вход $\mathbf{x}$;
-    \item матрица Гессе $\mathbf{H}^{\mathbf{f}}(\mathbf{x}):=\nabla^2_{\boldsymbol{\theta}}\ell\bigl(\mathbf{f}_{\boldsymbol{\theta}}(\mathbf{x})\bigr)$ липшицев по входу: $\bigl\|\mathbf{H}^{\mathbf{f}}(\mathbf{x})-\mathbf{H}^{\mathbf{f}}(\mathbf{x}')\bigr\|_2\le L_H\|\mathbf{x}-\mathbf{x}'\|_2$.
+    \item матрица Гессе $\mathbf{H}^{\mathbf{f}}(\mathbf{x}):=\nabla^2_{\boldsymbol{\theta}}\ell\bigl(\mathbf{f}_{\boldsymbol{\theta}}(\mathbf{x})\bigr)$ липшицева по входу, то есть $\bigl\|\mathbf{H}^{\mathbf{f}}(\mathbf{x})-\mathbf{H}^{\mathbf{f}}(\mathbf{x}')\bigr\|_2\le L_H\|\mathbf{x}-\mathbf{x}'\|_2$.
 \end{enumerate}
 Тогда
 \begin{enumerate}[1)]
@@ -1222,31 +1187,6 @@ $D(k)$~--- устойчивость значения правдоподобия,
 \end{enumerate}
 Тогда $\widehat{\Theta}_n \xrightarrow{P} \Theta^\star$ при $n\to\infty$.
 \end{theorem}
-\begin{theorem}[Корректность при низкоранговых адаптациях]
-Предположим следующее:
-\begin{enumerate}
-    \item Выходной слой задается в виде
-    \begin{equation}
-        \hat{\mathbf{y}} = \operatorname{softmax}\!\left(W_{\mathrm{upd}}^{\top} \mathbf{x}\right),
-    \end{equation}
-    где $\mathbf{x} \in \mathbb{R}^d$~--- это вектор признаков BERT, $W \in \mathbb{R}^{d \times k}$~--- замороженные предобученные веса, а
-    \begin{equation}
-        W_{\mathrm{upd}} = W + \Delta W.
-    \end{equation}
-    \item Вместо непосредственного обучения $\Delta W \in \mathbb{R}^{d \times k}$, адаптация параметризуется в низкоранговой форме:
-    \begin{equation}
-        \Delta W = A B,
-        \quad A \in \mathbb{R}^{d \times r},
-        B \in \mathbb{R}^{r \times k},
-        r \ll \min(d,k).
-    \end{equation}
-    \item Выполнены условия теоремы о состоятельности оценки, так что модель остается статистически состоятельной при минимизации эмпирического риска.
-\end{enumerate}
-Тогда при параметризации выход модели $\hat{\mathbf{y}}$ низкоранговое обновление не искажает корректность классификационного слоя.
-\end{theorem}
-\begin{corollary}[LoRA с теоретическим обоснованием]
-Объединяя теорему о состоятельности оценки и теорему о корректности при низкоранговых адаптациях, получаем, что тонкая настройка на основе низкоранговой адаптации одновременно сохраняет статистическую состоятельность оценки и корректность выходного слоя, при этом требуя существенно меньшего числа обучаемых параметров.
-\end{corollary}
 \begin{theorem}[Радемахеровская сложность на задачу при MTL]
 Пусть $S_t=\{x_i\}_{i=1}^n$~--- выборка фиксированной целевой задачи $t$ с $\|x_i\|_2 \le R$.
 Пусть $\phi(\cdot;w)$~--- энкодер. Рассмотрим линейные слои
@@ -1281,6 +1221,23 @@ U_n(B) := \frac{C_{\mathrm{enc}}\,B_{\mathrm{head}}\,B_{\mathrm{Lip}}\,R\,B}{\sq
 \end{equation}
 Следовательно, одна и та же величина вида $U_n(B)$ дает верхнюю оценку эмпирической радемахеровской сложности в STL- и MTL-постановках, а предположение~3 обеспечивает не менее чем $1/\sqrt{T}$-кратное уменьшение верхней оценки при переходе от $B_{\mathrm{enc}}$ к $B_{\mathrm{shared}}$.
 \end{theorem}
+\begin{corollary}[Многозадачность уменьшает достаточный размер выборки]
+Пусть выполнены условия теоремы о радемахеровской сложности на задачу при многозадачном обучении, в частности $B_{\mathrm{shared}}\le B_{\mathrm{enc}}/\sqrt{T}$, и пусть дополнительно справедливы предположения.
+\begin{enumerate}[1)]
+    \item \textbf{(С2)} существует $c>0$ такое, что из $U_n(B)\le\mu_D(D)/c$ следует $\mu_f(f\mid D)\le\mu_D(D)$, где $\mu_f(f\mid D)$~--- ландшафтная мера сложности;
+    \item \textbf{(С3)} $U_n(B)=\Theta(B/\sqrt{n})$ при фиксированном $B$;
+    \item \textbf{(С4)} $U_n$ однородна по $B$ степени 1 при фиксированном $n$, то есть $U_n(\lambda B)=\lambda U_n(B)$ для $\lambda>0$.
+\end{enumerate}
+Тогда при фиксированном $n$ справедливо
+\[
+    U_n(B_{\mathrm{shared}})\le\frac{1}{\sqrt{T}}\,U_n(B_{\mathrm{enc}}),
+\]
+а при дополнительном условии однородности
+\[
+    m^*(B_{\mathrm{shared}})\le\frac{m^*(B_{\mathrm{enc}})}{T}.
+\]
+\end{corollary}
+Уменьшение в $\sqrt{T}$ раз относится к верхней границе, а не к фактическим значениям $\widehat{\mathfrak R}_n$.
 Таким образом, при масштабировании нормы энкодера многозадачное обучение снижает верхнюю оценку сложности на задачу не менее чем в $\sqrt{T}$ раз за счет совместного использования параметров энкодера при том же объеме данных.
 Это теоретически объясняет улучшение обобщения в многозадачной постановке и подтверждается экспериментально на детекции машинно-генерированного текста.
 
@@ -1343,98 +1300,98 @@ $\text{KL}_{\text{TTS}}$ сравнивает распределения вну�
 	Киселев~Н.\;С., Мешков~В.\;С., Грабовой~А.\;В. Устойчивая сходимость поверхности функции потерь через усреднение по распределению // Труды Института системного программирования РАН. 2026. Т.~38, №~3. С.~71--82.
 
 \bibitem{grabovoi2024unraveling748584228}
-	Kiselev~N.\;S., Grabovoy~A.\;V. Unraveling the Hessian: A Key to Smooth Convergence in Loss Function Landscapes // Doklady Mathematics. 2024. Vol.~110, no.~S1. pp.~S49--S61. DOI:~10.1134/s1064562424601987.
+	Kiselev~N.\;S., Grabovoy~A.\;V. Unraveling the Hessian: A Key to Smooth Convergence in Loss Function Landscapes // Doklady Mathematics. 2024. Vol.~110, no.~S1. pp.~S49--S61.
 
 \bibitem{grabovoy2025sample749476752}
-	Kiselev~N.\;S., Grabovoy~A.\;V. Sample Size Determination: Likelihood Bootstrapping // Computational Mathematics and Mathematical Physics. 2025. Vol.~65, no.~2. pp.~416--423. DOI:~10.1134/s0965542524702002.
+	Kiselev~N.\;S., Grabovoy~A.\;V. Sample Size Determination: Likelihood Bootstrapping // Computational Mathematics and Mathematical Physics. 2025. Vol.~65, no.~2. pp.~416--423.
 
 \bibitem{grabovoi2025sample727559461}
-	Kiselev~Nikita, Grabovoy~Andrey. Sample size determination: posterior distributions proximity // Computational Management Science. 2025. Vol.~22, no.~1. pp.~1. DOI:~10.1007/s10287-024-00528-9.
+	Kiselev~Nikita, Grabovoy~Andrey. Sample size determination: posterior distributions proximity // Computational Management Science. 2025. Vol.~22, no.~1. pp.~1.
 
 \bibitem{motrenko2022numerical613055643}
-	Grabovoy~A.\;V., Gadaev~T.\;T., Motrenko~A.\;P., Strijov~V.\;V. Numerical Methods of Sufficient Sample Size Estimation for Generalised Linear Models // Lobachevskii Journal of Mathematics. 2022. Vol.~43, no.~9. pp.~2453--2462. DOI:~10.1134/s1995080222120125.
+	Grabovoy~A.\;V., Gadaev~T.\;T., Motrenko~A.\;P., Strijov~V.\;V. Numerical Methods of Sufficient Sample Size Estimation for Generalised Linear Models // Lobachevskii Journal of Mathematics. 2022. Vol.~43, no.~9. pp.~2453--2462.
 
 \bibitem{grabovoi2022probabilistic609999418}
-	Grabovoy~A.\;V., Strijov~V.\;V. Probabilistic Interpretation of the Distillation Problem // Automation and Remote Control. 2022. Vol.~83, no.~1. pp.~123--137. DOI:~10.1134/s000511792201009x.
+	Grabovoy~A.\;V., Strijov~V.\;V. Probabilistic Interpretation of the Distillation Problem // Automation and Remote Control. 2022. Vol.~83, no.~1. pp.~123--137.
 
 \bibitem{grabovoi2021bayesian609999432}
-	Grabovoy~A.\;V., Strijov~V.\;V. Bayesian Distillation of Deep Learning Models // Automation and Remote Control. 2021. Vol.~82, no.~11. pp.~1846--1856. DOI:~10.1134/s0005117921110023.
+	Grabovoy~A.\;V., Strijov~V.\;V. Bayesian Distillation of Deep Learning Models // Automation and Remote Control. 2021. Vol.~82, no.~11. pp.~1846--1856.
 
 \bibitem{bakhteev2020vvedenie609999528}
-	Грабовой~А.\;В., Бахтеев~О.\;Ю., Стрижов~В.\;В. Введение отношения порядка на множестве параметров аппроксимирующих моделей // Информатика и ее применения. 2020. Т.~14, №~2. С.~58--65. DOI:~10.14357/19922264200208.
+	Грабовой~А.\;В., Бахтеев~О.\;Ю., Стрижов~В.\;В. Введение отношения порядка на множестве параметров аппроксимирующих моделей // Информатика и ее применения. 2020. Т.~14, №~2. С.~58--65.
 
 \bibitem{bakhteev2019estimation609999169}
-	Грабовой~А.\;В., Бахтеев~О.\;Ю., Стрижов~В.\;В. Определение релевантности параметров нейросети // Информатика и ее применения. 2019. DOI:~10.14357/19922264190209.
+	Грабовой~А.\;В., Бахтеев~О.\;Ю., Стрижов~В.\;В. Определение релевантности параметров нейросети // Информатика и ее применения. 2019.
 
 \bibitem{dorin2025za-chertoi807096471}
-	Варламова~К.\;Д., Дорин~Д.\;Д., Грабовой~А.\;В. За чертой знакомых доменов: исследование обобщающей способности детекторов машинно сгенерированных изображений // Доклады Российской академии наук. Математика, информатика, процессы управления. 2025. Т.~527, №~7. С.~103--116. DOI:~10.7868/S2686954325070094.
+	Варламова~К.\;Д., Дорин~Д.\;Д., Грабовой~А.\;В. За чертой знакомых доменов: исследование обобщающей способности детекторов машинно сгенерированных изображений // Доклады Российской академии наук. Математика, информатика, процессы управления. 2025. Т.~527, №~7. С.~103--116.
 
 \bibitem{dorin2025uluchshenie807096862}
-	Дорин~Д.\;Д., Грабовой~А.\;В., Стрижов~В.\;В. Улучшение декодирования данных ФМРТ с использованием пространственно-временных характеристик в условиях ограниченного набора данных // Доклады Российской академии наук. Математика, информатика, процессы управления. 2025. Т.~527, №~7. С.~11--30. DOI:~10.7868/S2686954325070021.
+	Дорин~Д.\;Д., Грабовой~А.\;В., Стрижов~В.\;В. Улучшение декодирования данных ФМРТ с использованием пространственно-временных характеристик в условиях ограниченного набора данных // Доклады Российской академии наук. Математика, информатика, процессы управления. 2025. Т.~527, №~7. С.~11--30.
 
 \bibitem{gritsay2024stack748584235}
-	Gritsai~G.\;M., Khabutdinov~I.\;A., Grabovoy~A.\;V. Stack More LLM’s: Efficient Detection of Machine-Generated Texts via Perplexity Approximation // Doklady Mathematics. 2024. Vol.~110, no.~S1. pp.~S203--S211. DOI:~10.1134/s1064562424602075.
+	Gritsai~G.\;M., Khabutdinov~I.\;A., Grabovoy~A.\;V. Stack More LLM’s: Efficient Detection of Machine-Generated Texts via Perplexity Approximation // Doklady Mathematics. 2024. Vol.~110, no.~S1. pp.~S203--S211.
 
 \bibitem{dorin2024forecasting716107264}
-	Dorin~Daniil, Kiselev~Nikita, Grabovoy~Andrey, Strijov~Vadim. Forecasting fMRI images from video sequences: linear model analysis // Health Information Scient and Systems. 2024. Vol.~12, no.~1. pp.~55. DOI:~10.1007/s13755-024-00315-5.
+	Dorin~Daniil, Kiselev~Nikita, Grabovoy~Andrey, Strijov~Vadim. Forecasting fMRI images from video sequences: linear model analysis // Health Information Scient and Systems. 2024. Vol.~12, no.~1. pp.~55.
 
 \bibitem{gritsay2024artificially638338385}
-	Gritsay~G.\;M., Grabovoy~A.\;V., Kildyakov~A.\;S., Chekhovich~Yu\;V. Artificially Generated Text Fragments Search in Academic Documents // Doklady Mathematics. 2024. DOI:~10.1134/s1064562423701211.
+	Gritsay~G.\;M., Grabovoy~A.\;V., Kildyakov~A.\;S., Chekhovich~Yu\;V. Artificially Generated Text Fragments Search in Academic Documents // Doklady Mathematics. 2024.
 
 \paragraph{Материалы международных конференций, индексированные Scopus и/или Web of Science}
 
 \bibitem{grabovoi2024convnets743111032}
-	Meshkov~V., Kiselev~N., Grabovoy~A. ConvNets Landscape Convergence: Hessian-Based Analysis of Matricized Networks // 2024 Ivannikov Ispras Open Conference (ISPRAS). 2024. Pp.~1--10. DOI:~10.1109/ispras64596.2024.10899113. IEEE.
+	Meshkov~V., Kiselev~N., Grabovoy~A. ConvNets Landscape Convergence: Hessian-Based Analysis of Matricized Networks // 2024 Ivannikov Ispras Open Conference (ISPRAS). 2024. Pp.~1--10.
 
 \bibitem{bakhteev2022anti-distillation609999885}
-	Petrushina~K., Bakhteev~O., Grabovoy~A., Strijov~V. Anti-Distillation: Knowledge Transfer from a Simple Model to the Complex One // 2022 Ivannikov Ispras Open Conference (ISPRAS). 2022. DOI:~10.1109/ispras57371.2022.10076855. IEEE.
+	Petrushina~K., Bakhteev~O., Grabovoy~A., Strijov~V. Anti-Distillation: Knowledge Transfer from a Simple Model to the Complex One // 2022 Ivannikov Ispras Open Conference (ISPRAS). 2022.
 
 \bibitem{gritsay2025advacheck734353374}
-	Gritsai~G., Voznuyk~A., Khabutdinov~I., Grabovoy~A. Advacheck at GenAI Detection Task 1: AI Detection Powered by Domain-Aware Multi-Tasking // Proceedings of the 1st Workshop on GenAI Content Detection (GenAIDetect). 2025. Pp.~236--243. International Conference on Computational Linguistics, Abu Dhabi, UAE.
+	Gritsai~G., Voznuyk~A., Khabutdinov~I., Grabovoy~A. Advacheck at GenAI Detection Task 1: AI Detection Powered by Domain-Aware Multi-Tasking // Proceedings of the 1st Workshop on GenAI Content Detection (GenAIDetect). 2025. Pp.~236--243.
 
 \bibitem{grabovoi2024n-gram743111061}
-	Poimanov~D., Mestetsky~L., Grabovoy~A. N-Gram Perplexity-Based AI-Generated Text Detection // 2024 Ivannikov Ispras Open Conference (ISPRAS). 2024. Pp.~1--8. DOI:~10.1109/ispras64596.2024.10899150. IEEE.
+	Poimanov~D., Mestetsky~L., Grabovoy~A. N-Gram Perplexity-Based AI-Generated Text Detection // 2024 Ivannikov Ispras Open Conference (ISPRAS). 2024. Pp.~1--8.
 
 \bibitem{gritsay2024multi-head682821438}
-	Gritsai~G., Khabutdinov~I., Grabovoy~A. Multi-head Span-based Detector for AI-generated Fragments in Scientific Papers // Proceedings of the Fourth Workshop on Scholarly Document Processing (SDP 2024). 2024. Pp.~220--225. DOI:~10.18653/v1/2024.sdp-1.21. Association for Computational Linguistics, Bangkok, Thailand.
+	Gritsai~G., Khabutdinov~I., Grabovoy~A. Multi-head Span-based Detector for AI-generated Fragments in Scientific Papers // Proceedings of the Fourth Workshop on Scholarly Document Processing (SDP 2024). 2024. Pp.~220--225.
 
 \bibitem{boeva2024team716107356}
-	Boeva~G., Gritsay~G., Grabovoy~A. Team ap-team at PAN: LLM Adapters for Various Datasets // Working Notes of the Conference and Labs of the Evaluation Forum (CLEF 2024). 2024. Vol.~3740 (CEUR Workshop Proceedings). Pp.~2527--2535. CEUR-WS.org.
+	Boeva~G., Gritsay~G., Grabovoy~A. Team ap-team at PAN: LLM Adapters for Various Datasets // Working Notes of the Conference and Labs of the Evaluation Forum (CLEF 2024). 2024. Vol.~3740 (CEUR Workshop Proceedings). Pp.~2527--2535.
 
 \bibitem{gritsay2022automatic526652068}
-	Gritsay~G., Grabovoy~A., Chekhovich~Y. Automatic Detection of Machine Generated Texts: Need More Tokens // Ivannikov Memorial Workshop Proceedings 2022. 2022. DOI:~10.1109/ivmem57067.2022.9983964.
+	Gritsay~G., Grabovoy~A., Chekhovich~Y. Automatic Detection of Machine Generated Texts: Need More Tokens // Ivannikov Memorial Workshop Proceedings 2022. 2022.
 
 \paragraph{Публикации в других изданиях}
 
 \bibitem{grabovoi2025o-slozhnosti805932780}
-	Грабовой~А.\;В. О сложности моделей и данных в задачах обучения нейросетевых моделей // Тезисы докладов 22-й всероссийской конференции с международным участием {\flqq}Математические методы распознавания образов (ММРО-2025){\frqq}, Муром, 22–26 сентября, 2025 г. 2025. С.~72–73. ООО {\dq}МАКС Пресс{\dq}, Москва.
+	Грабовой~А.\;В. О сложности моделей и данных в задачах обучения нейросетевых моделей // Тезисы докладов 22-й всероссийской конференции с международным участием «Математические методы распознавания образов (ММРО-2025)», Муром, 22–26 сентября, 2025 г. 2025. С.~72–73.
 
 \bibitem{grabovoi2025skhodimost805932360}
-	Мешков~В.\;С., Киселев~Н.\;С., Грабовой~А.\;В. Сходимость ландшафта сверточных нейронных сетей: анализ матричных сетей на основе матрицы Гессе // Труды 67-й Всероссийской научной конференции МФТИ. 2025. (Прикладная математика и информатика). Физматкнига.
+	Мешков~В.\;С., Киселев~Н.\;С., Грабовой~А.\;В. Сходимость ландшафта сверточных нейронных сетей: анализ матричных сетей на основе матрицы Гессе // Труды 67-й Всероссийской научной конференции МФТИ. 2025. (Прикладная математика и информатика).
 
 \bibitem{grabovoi2025skhodimost805932320}
-	Киселев~Н.\;С., Грабовой~А.\;В. Сходимость поверхности функции потерь как признак достаточного размера выборки // Труды 67-й Всероссийской научной конференции МФТИ. 2025. (Прикладная математика и информатика). Физматкнига.
+	Киселев~Н.\;С., Грабовой~А.\;В. Сходимость поверхности функции потерь как признак достаточного размера выборки // Труды 67-й Всероссийской научной конференции МФТИ. 2025. (Прикладная математика и информатика).
 
 \bibitem{grabovoi2025dostatochnyi805932760}
-	Киселев~Н.\;С., Мешков~В.\;С., Грабовой~А.\;В. Достаточный размер обучающей выборки и его связь со сходимостью поверхности функции потерь // Тезисы докладов 22-й всероссийской конференции с международным участием {\flqq}Математические методы распознавания образов (ММРО-2025){\frqq}, Муром, 22–26 сентября, 2025 г. 2025. С.~73–76. ООО {\dq}МАКС Пресс{\dq}, Москва.
+	Киселев~Н.\;С., Мешков~В.\;С., Грабовой~А.\;В. Достаточный размер обучающей выборки и его связь со сходимостью поверхности функции потерь // Тезисы докладов 22-й всероссийской конференции с международным участием «Математические методы распознавания образов (ММРО-2025)», Муром, 22–26 сентября, 2025 г. 2025. С.~73–76.
 
 \bibitem{grabovoi2024opredelenie716107458}
-	Киселев~Н., Грабовой~А. Определение достаточного размера выборки по апостериорному распределению параметров модели // Труды 66-й Всероссийской научной конференции МФТИ, 1–6 апреля 2024 г. 2024. С.~141. ISBN~978-5-89155-414-6. (Прикладная математика и информатика). Физматкнига.
+	Киселев~Н., Грабовой~А. Определение достаточного размера выборки по апостериорному распределению параметров модели // Труды 66-й Всероссийской научной конференции МФТИ, 1–6 апреля 2024 г. 2024. С.~141. (Прикладная математика и информатика).
 
 \bibitem{gritsay2025neyavnaya805932701}
-	Грицай~Г.\;М., Грабовой~А.\;В. Неявная регуляризация векторного представления текстов в подходе многозадачного обучения // Тезисы докладов 22-й всероссийской конференции с международным участием {\flqq}Математические методы распознавания образов (ММРО-2025){\frqq}, Муром, 22–26 сентября, 2025 г. 2025. С.~78–79. ООО {\dq}МАКС Пресс{\dq}, Москва.
+	Грицай~Г.\;М., Грабовой~А.\;В. Неявная регуляризация векторного представления текстов в подходе многозадачного обучения // Тезисы докладов 22-й всероссийской конференции с международным участием «Математические методы распознавания образов (ММРО-2025)», Муром, 22–26 сентября, 2025 г. 2025. С.~78–79.
 
 \bibitem{gritsay2025vyravnivanie805932244}
-	Грицай~Г.\;М., Грабовой~А.\;В. Выравнивание представлений в подходе многозадачного обучения для детектирования машинно-сгенерированных текстов // Труды 67-й Всероссийской научной конференции МФТИ. 2025. (Прикладная математика и информатика). Физматкнига.
+	Грицай~Г.\;М., Грабовой~А.\;В. Выравнивание представлений в подходе многозадачного обучения для детектирования машинно-сгенерированных текстов // Труды 67-й Всероссийской научной конференции МФТИ. 2025. (Прикладная математика и информатика).
 
 \bibitem{bayazitov2022distillyatsiya613062660}
-	Баязитов~К.\;М., Грабовой~А.\;В., Стрижов~В.\;В. Дистилляция моделей глубокого обучения на многодоменных выборках // Интеллектуализация обработки информации: Тезисы докладов 14-й Международной конференции. 2022. С.~98–99. ISBN~978-5-907366-77-0. Российская академия наук, Москва.
+	Баязитов~К.\;М., Грабовой~А.\;В., Стрижов~В.\;В. Дистилляция моделей глубокого обучения на многодоменных выборках // Интеллектуализация обработки информации: Тезисы докладов 14-й Международной конференции. 2022. С.~98–99.
 
 \bibitem{dorin2025dekodirovanie805932621}
-	Дорин~Д.\;Д., Киселев~Н.\;С., Грабовой~А.\;В. Декодирование визуальных стимулов из мультимодальных сигналов мозга // Тезисы докладов 22-й всероссийской конференции с международным участием {\flqq}Математические методы распознавания образов (ММРО-2025){\frqq}, Муром, 22–26 сентября, 2025 г. 2025. С.~124–126. ООО {\dq}МАКС Пресс{\dq}, Москва.
+	Дорин~Д.\;Д., Киселев~Н.\;С., Грабовой~А.\;В. Декодирование визуальных стимулов из мультимодальных сигналов мозга // Тезисы докладов 22-й всероссийской конференции с международным участием «Математические методы распознавания образов (ММРО-2025)», Муром, 22–26 сентября, 2025 г. 2025. С.~124–126.
 
 \bibitem{dorin2025uluchshenie805932300}
-	Дорин~Д.\;Д., Грабовой~А.\;В. Улучшение декодирования фМРТ в условиях ограниченной выборки // Труды 67-й Всероссийской научной конференции МФТИ. 2025. (Прикладная математика и информатика). Физматкнига.
+	Дорин~Д.\;Д., Грабовой~А.\;В. Улучшение декодирования фМРТ в условиях ограниченной выборки // Труды 67-й Всероссийской научной конференции МФТИ. 2025. (Прикладная математика и информатика).
 
 \end{thebibliography}
 \end{document}
